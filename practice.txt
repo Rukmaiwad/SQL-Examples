@@ -1,0 +1,137 @@
+CREATE DATABASE college;
+USE college;
+
+
+CREATE TABLE Students (
+    student_id INT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    age INT CHECK (age >= 18),
+    email VARCHAR(100) UNIQUE,
+    department VARCHAR(50)
+);
+
+
+INSERT INTO Students VALUES
+(1, 'Datta', 20, 'datta@gmail.com', 'ECE'),
+(2, 'Pratyaksh', 21, 'pratyaksh@gmail.com', 'CSE'),
+(3, 'Ayush', 22, 'ayush@gmail.com', 'CSE'),
+(4, 'Dinesh', 20, 'dinesh@gmail.com', 'IT'),
+(5, 'Kaushik', 23, 'kushik@gmail.com', 'EEE');
+
+
+CREATE TABLE Courses (
+    course_id INT PRIMARY KEY,
+    course_name VARCHAR(50) NOT NULL,
+    credits INT CHECK (credits > 0)
+);
+
+INSERT INTO Courses VALUES
+(101, 'Database Systems', 4),
+(102, 'Operating Systems', 4),
+(103, 'Computer Networks', 3),
+(104, 'Data Structures', 4);
+
+
+CREATE TABLE Enrollments (
+    enroll_id INT PRIMARY KEY,
+    student_id INT,
+    course_id INT,
+    semester INT,
+    FOREIGN KEY (student_id) REFERENCES Students(student_id),
+    FOREIGN KEY (course_id) REFERENCES Courses(course_id)
+);
+
+INSERT INTO Enrollments VALUES
+(1, 1, 101, 3),
+(2, 1, 104, 3),
+(3, 2, 101, 4),
+(4, 3, 102, 5),
+(5, 3, 103, 5),
+(6, 4, 104, 3),
+(7, 5, 102, 6);
+
+
+SELECT * FROM Students;
+
+SELECT * FROM Courses;
+
+SELECT * FROM Enrollments;
+
+
+SELECT * FROM college.Students;
+
+DELIMITER $$
+
+CREATE PROCEDURE getAllStudents()
+BEGIN
+    SELECT * FROM Students;
+END$$
+
+DELIMITER ;
+call getAllStudents();
+
+DELIMITER $$
+
+CREATE PROCEDURE add_student(
+    IN s_id INT,
+    IN s_name VARCHAR(100),
+    IN s_age INT,
+    IN s_email VARCHAR(100),
+    IN s_department VARCHAR(100)
+)
+BEGIN
+    INSERT INTO Students(student_id, name, age, email, department)
+    VALUES (s_id, s_name, s_age, s_email, s_department);
+END$$
+
+DELIMITER ;
+
+call add_student( 10, 'Rahul', 20, 'rahul@gmail.com', 'ECE');
+
+
+DELIMITER $$
+
+CREATE PROCEDURE total_students(OUT total INT)
+BEGIN
+    SELECT COUNT(*) INTO total FROM Students;
+END$$
+
+DELIMITER ;
+
+call total_students(c);
+
+
+DELIMITER $$
+
+CREATE TRIGGER before_student_insert
+BEFORE INSERT ON Students
+FOR EACH ROW
+BEGIN
+    IF NEW.age < 18 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Student must be at least 18 years old';
+    END IF;
+END$$
+
+DELIMITER ;
+
+
+INSERT INTO Students
+VALUES (6, 'Rahul', 16, 'rahul@gmail.com', 'CSE');
+
+
+DELIMITER $$
+
+CREATE TRIGGER before_enrollment_insert
+BEFORE INSERT ON Enrollments
+FOR EACH ROW
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM Students WHERE student_id = NEW.student_id
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Student does not exist';
+    END IF;
+END$$
+
+DELIMITER ;

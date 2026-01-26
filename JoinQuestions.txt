@@ -1,0 +1,26 @@
+
+Q1. List students along with their department name 
+
+Q2. Show students and the courses they are enrolled in
+
+Q3. List courses with enrolled students only
+
+Q4. Show all students and their department (even if none)
+
+Q5. Find students who are not assigned to any department
+
+Q6. List all courses and enrolled students (even if no one enrolled)
+
+Q7. Show all departments and students (even if department has no students)
+
+Q8. Find departments with no students
+
+Q9. Show all courses with department name (even if department has no students)
+
+Q10. Show all students and departments (matched + unmatched)
+
+Q11. List all courses and enrollments (even missing on either side)
+
+Q12. Assume students can mentor juniors (same table)
+
+Q13. Create all possible student–course combinations

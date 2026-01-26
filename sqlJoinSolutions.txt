@@ -1,0 +1,105 @@
+--INNER JOIN--
+
+Q1. List students along with their department name 
+  SELECT s.name, d.dept_name
+  FROM students s
+  INNER JOIN departments d
+  ON s.dept_id = d.id;
+
+Q2. Show students and the courses they are enrolled in
+  SELECT s.name, c.course_name
+  FROM students s
+  INNER JOIN enrollments e ON s.id = e.student_id
+  INNER JOIN courses c ON e.course_id = c.id;
+
+Q3. List courses with enrolled students only
+  SELECT DISTINCT c.course_name
+  FROM courses c
+  INNER JOIN enrollments e ON c.id = e.course_id;
+
+--LEFT JOIN --
+Q4. Show all students and their department (even if none)
+  SELECT s.name, d.dept_name
+  FROM students s
+  LEFT JOIN departments d
+  ON s.dept_id = d.id;
+
+Q5. Find students who are not assigned to any department
+  SELECT s.name
+  FROM students s
+  LEFT JOIN departments d
+  ON s.dept_id = d.id
+  WHERE d.id IS NULL;
+
+Q6. List all courses and enrolled students (even if no one enrolled)
+  SELECT c.course_name, s.name
+  FROM courses c
+  LEFT JOIN enrollments e ON c.id = e.course_id
+  LEFT JOIN students s ON e.student_id = s.id;
+
+-- RIGHT JOIN -- 
+Q7. Show all departments and students (even if department has no students)
+
+  SELECT d.dept_name, s.name
+  FROM students s
+  RIGHT JOIN departments d
+  ON s.dept_id = d.id;
+
+Q8. Find departments with no students 
+  SELECT d.dept_name
+  FROM students s
+  RIGHT JOIN departments d
+  ON s.dept_id = d.id
+  WHERE s.id IS NULL;
+
+Q9. Show all courses with department name (even if department has no students)
+  SELECT c.course_name, d.dept_name
+  FROM courses c
+  RIGHT JOIN departments d
+  ON c.dept_id = d.id;
+
+--FULL JOIN (MySQL workaround) -- 
+Q10. Show all students and departments (matched + unmatched)
+  SELECT s.name, d.dept_name
+  FROM students s
+  LEFT JOIN departments d
+  ON s.dept_id = d.id
+  
+  UNION
+  
+  SELECT s.name, d.dept_name
+  FROM students s
+  RIGHT JOIN departments d
+  ON s.dept_id = d.id;
+
+Q11. List all courses and enrollments (even missing on either side)
+
+  SELECT c.course_name, e.student_id
+  FROM courses c
+  LEFT JOIN enrollments e ON c.id = e.course_id
+  
+  UNION
+  
+  SELECT c.course_name, e.student_id
+  FROM courses c
+  RIGHT JOIN enrollments e ON c.id = e.course_id;
+
+--SELF JOIN -- 
+Q12. Assume students can mentor juniors (same table) 
+
+  ALTER TABLE students ADD mentor_id INT;
+  
+  UPDATE students SET mentor_id = 1 WHERE id IN (3,6);
+
+SELECT s.name AS student, m.name AS mentor
+FROM students s
+LEFT JOIN students m
+ON s.mentor_id = m.id;
+
+
+ -- CROSS JOIN -- 
+Q13. Create all possible student–course combinations
+  SELECT s.name, c.course_name
+  FROM students s
+  CROSS JOIN courses c;
+

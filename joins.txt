@@ -1,1 +1,74 @@
 
+CREATE DATABASE college_db;
+USE college_db;
+
+CREATE TABLE departments (
+    id INT PRIMARY KEY,
+    dept_name VARCHAR(50)
+);
+
+CREATE TABLE students (
+    id INT PRIMARY KEY,
+    name VARCHAR(50),
+    dept_id INT
+);
+
+CREATE TABLE courses (
+    id INT PRIMARY KEY,
+    course_name VARCHAR(50),
+    dept_id INT
+);
+
+CREATE TABLE enrollments (
+    id INT PRIMARY KEY,
+    student_id INT,
+    course_id INT
+);
+
+
+INSERT INTO departments VALUES
+(1, 'CSE'),
+(2, 'ECE'),
+(3, 'ME'),
+(4, 'CE'),
+(5, 'EEE');
+
+INSERT INTO students VALUES
+(1, 'Amit', 1),
+(2, 'Neha', 2),
+(3, 'Rahul', 1),
+(4, 'Priya', 3),
+(5, 'Karan', 4),
+(6, 'Sneha', 1),
+(7, 'Rohit', NULL),
+(8, 'Anjali', 2),
+(9, 'Vikas', 5),
+(10, 'Pooja', NULL);
+
+
+INSERT INTO courses VALUES
+(101, 'DSA', 1),
+(102, 'DBMS', 1),
+(103, 'Networks', 1),
+(104, 'VLSI', 2),
+(105, 'Signals', 2),
+(106, 'Thermodynamics', 3),
+(107, 'Surveying', 4),
+(108, 'Power Systems', 5),
+(109, 'Control Systems', 5),
+(110, 'AI Basics', 1);
+
+
+INSERT INTO enrollments VALUES
+(1, 1, 101),
+(2, 1, 102),
+(3, 2, 104),
+(4, 3, 101),
+(5, 3, 103),
+(6, 4, 106),
+(7, 6, 110),
+(8, 8, 105),
+(9, 9, 108),
+(10, 9, 109),
+(11, 5, 107),
+(12, 7, 101);

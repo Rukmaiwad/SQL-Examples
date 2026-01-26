@@ -1,0 +1,136 @@
+Types of Subqueries 
+1. Scalar Subquery (returns single value)
+2. Multiple-row Subquery (IN, ANY, ALL)
+3. Subquery in FROM clause
+4.Correlated Subquery
+
+
+--Scalar--
+Q1. Find students who belong to the CSE department
+ SELECT name
+  FROM students
+  WHERE dept_id = (
+      SELECT id
+      FROM departments
+      WHERE dept_name = 'CSE'
+  );
+
+Q2. Find courses offered by the ECE department
+SELECT course_name
+FROM courses
+WHERE dept_id = (
+    SELECT id
+    FROM departments
+    WHERE dept_name = 'ECE'
+);
+
+Q3. Find the department name of student 'Amit'
+
+SELECT dept_name
+FROM departments
+WHERE id = (
+    SELECT dept_id
+    FROM students
+    WHERE name = 'Amit'
+);
+
+
+--Multiple-row Subqueries (IN)--
+
+Q1. Find students who are enrolled in any course
+SELECT name
+FROM students
+WHERE id IN (
+    SELECT student_id
+    FROM enrollments
+);
+
+Q2. Find courses that have enrollments
+SELECT course_name
+FROM courses
+WHERE id IN (
+    SELECT course_id
+    FROM enrollments
+);
+
+Q3. Find students who belong to departments that offer courses
+
+SELECT name
+FROM students
+WHERE dept_id IN (
+    SELECT DISTINCT dept_id
+    FROM courses
+);
+
+
+--Subquery with NOT IN--
+Q1. Find students who are NOT enrolled in any course
+SELECT name
+FROM students
+WHERE id NOT IN (
+    SELECT student_id
+    FROM enrollments
+);
+
+Q2. Find courses with no enrollments
+SELECT course_name
+FROM courses
+WHERE id NOT IN (
+    SELECT course_id
+    FROM enrollments
+);
+
+
+-- Subquery in FROM Clause (Derived Table) -- 
+Q1. Count number of students per department
+
+SELECT dept_id, COUNT(*) AS student_count
+FROM (
+    SELECT dept_id
+    FROM students
+    WHERE dept_id IS NOT NULL
+) AS temp
+GROUP BY dept_id;
+
+
+Q2. Find departments having more than 2 students
+
+SELECT dept_name
+FROM departments
+WHERE id IN (
+    SELECT dept_id
+    FROM students
+    GROUP BY dept_id
+    HAVING COUNT(*) > 2
+);
+
+
+-- Correlated Subqueries--
+Inner query depends on outer query
+Q1. Find students who are enrolled in more than 1 course
+SELECT s.name
+FROM students s
+WHERE (
+    SELECT COUNT(*)
+    FROM enrollments e
+    WHERE e.student_id = s.id
+) > 1;
+
+
+Q2. Find departments with at least one student
+SELECT d.dept_name
+FROM departments d
+WHERE EXISTS (
+    SELECT 1
+    FROM students s
+    WHERE s.dept_id = d.id
+);
+
+Q3. Find courses that have no enrollments
+SELECT c.course_name
+FROM courses c
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM enrollments e
+    WHERE e.course_id = c.id
+);
